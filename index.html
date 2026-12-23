@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#090e1a" />
+  <meta name="theme-color" content="#070b14" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>AutoPulse Live • Vgate BLE OBD-II</title>
+  <title>AutoPulse Live v2 • Akıllı OBD-II Kokpiti</title>
   <style>
     :root {
-      --bg: #090e1a;
-      --surface: #11182c;
-      --surface-2: #18233c;
-      --surface-3: #223052;
-      --border: rgba(148, 163, 184, 0.16);
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162036;
+      --surface-3: #1e2d4a;
+      --border: rgba(148, 163, 184, 0.15);
       --text: #f8fafc;
       --text-2: #cbd5e1;
       --muted: #94a3b8;
@@ -41,7 +41,7 @@
 
     header {
       position: sticky; top: 0; z-index: 500;
-      background: rgba(9, 14, 26, 0.92);
+      background: rgba(7, 11, 20, 0.92);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
       padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
@@ -52,8 +52,9 @@
       width: 36px; height: 36px; border-radius: 11px;
       background: linear-gradient(135deg, #0ea5e9, #6366f1);
       display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(14,165,233,0.3);
     }
-    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
     .brand p { margin: 0; font-size: 11px; color: var(--muted); }
 
     .status-pill {
@@ -81,7 +82,7 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: none; border-radius: 12px; font-weight: 700; font-size: 13px;
-      padding: 10px 14px; cursor: pointer; transition: transform 0.1s;
+      padding: 10px 14px; cursor: pointer; transition: transform 0.1s; user-select: none;
     }
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #fff; }
@@ -91,77 +92,96 @@
     .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Connection Banner */
-    .conn-bar {
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-    }
     .https-warn {
       background: var(--warn-soft); border: 1px solid rgba(245,158,11,0.4);
       color: #fde68a; border-radius: 12px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px;
     }
 
-    /* Live Gauges Grid */
-    .gauge-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 9px;
+    /* LIVE COPILOT BANNER */
+    .copilot-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 13px; border-radius: 14px; margin-bottom: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      transition: all 0.25s ease;
     }
+    .copilot-bar.ok { border-left-color: var(--ok); background: rgba(34,197,94,0.08); }
+    .copilot-bar.warn { border-left-color: var(--warn); background: rgba(245,158,11,0.12); }
+    .copilot-bar.bad { border-left-color: var(--bad); background: rgba(239,68,68,0.15); }
+    .copilot-ico { font-size: 20px; flex-shrink: 0; }
+    .copilot-txt strong { display: block; font-size: 13px; }
+    .copilot-txt span { font-size: 11.5px; color: var(--muted); }
+
+    /* TRIP COMPUTER STRIP */
+    .trip-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px;
+    }
+    .trip-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 6px; text-align: center;
+    }
+    .trip-box span { display: block; font-size: 10px; color: var(--muted); font-weight: 600; }
+    .trip-box b { font-size: 14.5px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    /* GAUGE GRID */
+    .gauge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     @media (min-width: 600px) { .gauge-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 820px) { .gauge-grid { grid-template-columns: repeat(4, 1fr); } }
 
     .gauge {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 11px;
-      position: relative;
-      overflow: hidden;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px; position: relative; overflow: hidden;
     }
     .gauge.alert-warn { border-color: var(--warn); background: rgba(245,158,11,0.12); }
     .gauge.alert-bad { border-color: var(--bad); background: rgba(239,68,68,0.16); }
-    .g-lbl { font-size: 11px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; }
-    .g-val { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
-    .g-unit { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .g-bar-bg { height: 4px; background: rgba(148,163,184,0.15); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+    .g-lbl { font-size: 11px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .g-val { font-size: 25px; font-weight: 900; letter-spacing: -0.5px; margin: 3px 0; font-variant-numeric: tabular-nums; }
+    .g-spark { width: 100%; height: 22px; display: block; margin-top: 2px; }
+    .g-bar-bg { height: 4px; background: rgba(148,163,184,0.15); border-radius: 99px; margin-top: 6px; overflow: hidden; }
     .g-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s ease; }
 
-    /* Recording Bar */
+    /* FOCUS / NIGHT MODE */
+    body.focus-mode .gauge:not(.focus-keep) { display: none; }
+    body.focus-mode .gauge-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    body.focus-mode .g-val { font-size: 38px; }
+
+    /* RECORDING STRIP */
     .rec-strip {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 10px 12px; margin-top: 10px;
     }
     .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); display: inline-block; }
     .rec-dot.live { background: var(--bad); animation: blink 1s infinite; }
     @keyframes blink { 50% { opacity: 0.25; } }
 
-    /* Terminal & Scanner */
+    /* REPORT CARDS */
+    .rep-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-left: 4px solid var(--ok); border-radius: 12px; padding: 12px; margin-bottom: 9px;
+    }
+    .rep-item.warn { border-left-color: var(--warn); }
+    .rep-item.info { border-left-color: var(--accent); }
+    .rep-item h4 { margin: 0 0 4px; font-size: 13.5px; }
+    .rep-item p { margin: 0; font-size: 12.5px; color: var(--text-2); }
+
+    /* TERMINAL & SCANNER */
     .term-box {
-      background: #050811;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11.5px;
-      height: 230px;
-      overflow-y: auto;
-      color: #a5f3fc;
-      white-space: pre-wrap;
-      word-break: break-all;
+      background: #04070f; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; height: 220px; overflow-y: auto; color: #a5f3fc;
+      white-space: pre-wrap; word-break: break-all;
     }
     .term-row { display: flex; gap: 8px; margin-top: 10px; }
     .input-txt {
       flex: 1; padding: 10px 12px; border-radius: 11px;
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      font-size: 13px; font-family: inherit;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-size: 13px;
     }
     .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .chip {
       padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
       background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); cursor: pointer;
     }
-    .chip:active { background: var(--accent-soft); color: var(--accent); }
 
-    /* Settings rows */
     .set-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 0; border-bottom: 1px solid var(--border);
@@ -169,31 +189,30 @@
     .set-row:last-child { border-bottom: none; }
     .set-row small { display: block; font-size: 11px; color: var(--muted); }
 
-    /* Bottom Nav */
+    /* BOTTOM NAV (5 Tabs) */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 600;
-      background: rgba(9, 14, 26, 0.96);
-      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.96); backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(5, 1fr);
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     .nav-btn {
       background: none; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 2px;
-      font-size: 10.5px; font-weight: 700; padding: 5px 2px; border-radius: 10px; cursor: pointer;
+      font-size: 10px; font-weight: 700; padding: 5px 2px; border-radius: 10px; cursor: pointer;
     }
-    .nav-btn .ico { font-size: 18px; }
+    .nav-btn .ico { font-size: 17px; }
     .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
 
     .tab { display: none; }
     .tab.active { display: block; }
 
     .toast {
-      position: fixed; top: calc(64px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-14px);
+      position: fixed; top: calc(62px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-14px);
       background: var(--surface-3); color: var(--text); border: 1px solid var(--accent);
       padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      z-index: 999; opacity: 0; pointer-events: none; transition: all 0.2s; max-width: 90vw; text-align: center;
+      z-index: 999; opacity: 0; pointer-events: none; transition: all 0.2s; max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .hidden { display: none !important; }
@@ -203,15 +222,15 @@
 
 <header>
   <div class="brand">
-    <div class="logo">📡</div>
+    <div class="logo">⚡</div>
     <div>
-      <h1>AutoPulse Live</h1>
-      <p id="subInfo">Vgate BLE 4.0 • Faz 1 Prototip</p>
+      <h1>AutoPulse Live v2</h1>
+      <p id="subInfo">Akıllı Kokpit • Salt Okunur &amp; Hafif</p>
     </div>
   </div>
-  <div class="status-pill" id="connPill">
-    <span class="dot"></span>
-    <span id="connText">Bağlı Değil</span>
+  <div style="display:flex; align-items:center; gap:6px;">
+    <button class="btn btn-secondary btn-sm" id="btnFocus" onclick="toggleFocusMode()" title="Odak / Gece Modu">🌙 Odak</button>
+    <div class="status-pill" id="connPill"><span class="dot"></span><span id="connText">Hazır</span></div>
   </div>
 </header>
 
@@ -220,126 +239,148 @@
 <div class="container">
 
   <div class="https-warn hidden" id="httpsWarn">
-    ⚠️ <b>Web Bluetooth için HTTPS gereklidir:</b> Bu dosyayı doğrudan <code>file://</code> olarak açtığınızda tarayıcı Bluetooth'u engeller. Araçta gerçek bağlantı için GitHub Pages (HTTPS) üzerinden Chrome ile açın; şu an <b>Simülasyon Modu</b> ile tüm ekranı test edebilirsiniz.
+    ⚠️ <b>HTTPS Gerekli:</b> Web Bluetooth yalnızca GitHub Pages (HTTPS) üzerinden çalışır. Şu an <b>Simülasyon</b> ile tüm özellikleri test edebilirsiniz.
   </div>
 
-  <!-- BAĞLANTI & KAYIT KONTROLÜ -->
+  <!-- BAĞLANTI & KAYIT KONTROL PANELİ -->
   <div class="card">
-    <div class="conn-bar">
-      <button class="btn btn-primary" id="btnConnect" onclick="connectBLE()">🔵 Vgate BLE Bağlan</button>
-      <button class="btn btn-danger hidden" id="btnDisconnect" onclick="disconnectBLE()">✕ Bağlantıyı Kes</button>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <button class="btn btn-primary" id="btnConnect" onclick="connectBLE()">🔵 Bağlan (IOS-Vlink)</button>
+      <button class="btn btn-danger hidden" id="btnDisconnect" onclick="disconnectBLE()">✕ Kes</button>
       <button class="btn btn-secondary" id="btnSim" onclick="toggleSimulation()">🎮 Simülasyon</button>
-      <span style="margin-left:auto; font-size:11.5px; color:var(--muted);" id="hzInfo">0.0 Hz • GPS: Kapalı</span>
+      <span style="margin-left:auto; font-size:11px; color:var(--muted);" id="hzInfo">0.0 Hz • GPS: Kapalı</span>
     </div>
 
-    <div class="rec-strip" style="margin-top:10px;">
+    <div class="rec-strip">
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="rec-dot" id="recDot"></span>
         <div>
-          <strong style="font-size:13px;" id="recStatus">Kayıt Hazır</strong>
+          <strong style="font-size:12.5px;" id="recStatus">Sürüş Kaydı Hazır</strong>
           <div style="font-size:11px; color:var(--muted);" id="recStats">0 satır • 00:00</div>
         </div>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn btn-ok btn-sm" id="btnRecToggle" onclick="toggleRecording()">● Kaydı Başlat</button>
-        <button class="btn btn-secondary btn-sm" id="btnExportCsv" onclick="exportCSV()" disabled>💾 CSV İndir</button>
+        <button class="btn btn-ok btn-sm" id="btnRecToggle" onclick="toggleRecording()">● Kaydet</button>
+        <button class="btn btn-secondary btn-sm" id="btnExportCsv" onclick="exportCSV()" disabled>💾 CSV</button>
       </div>
     </div>
   </div>
 
-  <!-- SEKME 1: CANLI GÖSTERGELER -->
+  <!-- ==================== SEKME 1: CANLI KOKPİT ==================== -->
   <section id="tab-live" class="tab active">
+    <!-- CANLI AKILLI ASİSTAN ŞERİDİ -->
+    <div class="copilot-bar" id="copilotBar">
+      <div class="copilot-ico" id="copilotIco">🛡️</div>
+      <div class="copilot-txt">
+        <strong id="copilotTitle">AutoPulse Asistanı Hazır</strong>
+        <span id="copilotSub">Bağlandığınızda motor sağlığı, ısınma, yakıt kesme ve şarj durumu burada sade Türkçe ile yorumlanır.</span>
+      </div>
+    </div>
+
+    <!-- CANLI YOL BİLGİSAYARI (SPEED-DENSITY 1.2L) -->
+    <div class="trip-strip">
+      <div class="trip-box"><span>Anlık Tüketim</span><b id="tripInst">—</b></div>
+      <div class="trip-box"><span>Ort. L/100km</span><b id="tripAvg">—</b></div>
+      <div class="trip-box"><span>Harcanan</span><b id="tripLiters">0.00 L</b></div>
+      <div class="trip-box"><span>Sıfır Yakıt</span><b id="tripDfco">%0</b></div>
+    </div>
+
+    <!-- CANLI GÖSTERGELER + MİNİ SPARKLINE -->
     <div class="gauge-grid" id="gaugeGrid"></div>
   </section>
 
-  <!-- SEKME 2: VD56.1 GÜVENLİ PID TARAYICI -->
-  <section id="tab-scanner" class="tab">
+  <!-- ==================== SEKME 2: ANLIK SÜRÜŞ KARNESİ ==================== -->
+  <section id="tab-report" class="tab">
     <div class="card">
       <div class="card-header">
-        <h3 class="card-title">🔍 Valeo VD56.1 Güvenli PID Tarayıcı (Salt Okunur)</h3>
+        <h3 class="card-title">📊 Anlık Sürüş Sağlık Karnesi</h3>
+        <button class="btn btn-secondary btn-sm" onclick="renderLiveReport()">🔄 Güncelle</button>
       </div>
       <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-        Motor beynine (<b>7E0</b>) yalnızca <b>salt okunur</b> UDS <code>Mode 22</code> sorguları gönderir; yazma/silme komutu içermez. Desteklenen (`62...` yanıtı veren) gizli PID'leri (ör. yağ basıncı, yağ sıcaklığı) listeler.
+        CSV aktarmaya gerek kalmadan mevcut sürüşünüzün özet karnesini anında görün.
       </p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <button class="btn btn-primary btn-sm" id="btnScanQuick" onclick="runQuickVD56Scan()">⚡ Hızlı PSA/VD56 Tarama</button>
-        <button class="btn btn-secondary btn-sm" id="btnScanRange" onclick="runCustomRangeScan()">🔎 D400–D4FF Tara</button>
-        <button class="btn btn-danger btn-sm hidden" id="btnScanStop" onclick="stopScan()">⏹ Durdur</button>
-        <button class="btn btn-secondary btn-sm" onclick="copyScanResults()">📋 Sonuçları Kopyala</button>
+      <div id="liveReportBody">
+        <p style="font-size:12.5px; color:var(--muted);">Henüz sürüş verisi yok. Araca bağlanın veya Simülasyon başlatın.</p>
       </div>
-      <div style="font-size:11.5px; color:var(--accent); margin-bottom:6px;" id="scanProgress">Hazır. Önce Vgate BLE ile araca bağlanın (kontak açık / rölanti).</div>
-      <div class="term-box" id="scanLog">--- Bulunan Desteklenen PID'ler Burada Görünür ---\n</div>
     </div>
   </section>
 
-  <!-- SEKME 3: HAM ELM327 TERMİNALİ -->
+  <!-- ==================== SEKME 3: VD56.1 GÜVENLİ TARAYICI ==================== -->
+  <section id="tab-scanner" class="tab">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">🔍 Valeo VD56.1 Güvenli PID Tarayıcı</h3>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+        Motor beynine (<b>7E0</b>) yalnızca <b>salt okunur</b> UDS <code>Mode 22</code> sorguları gönderir; araçta hiçbir değişiklik yapmaz.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button class="btn btn-primary btn-sm" onclick="runQuickVD56Scan()">⚡ Hızlı VD56 Tarama</button>
+        <button class="btn btn-secondary btn-sm" onclick="runCustomRangeScan()">🔎 D400–D4FF Tara</button>
+        <button class="btn btn-danger btn-sm hidden" id="btnScanStop" onclick="stopScan()">⏹ Durdur</button>
+        <button class="btn btn-secondary btn-sm" onclick="copyScanResults()">📋 Kopyala</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--accent); margin-bottom:6px;" id="scanProgress">Hazır (Park halinde, rölantide çalıştırın).</div>
+      <div class="term-box" id="scanLog">--- Bulunan Desteklenen PID'ler ---\n</div>
+    </div>
+  </section>
+
+  <!-- ==================== SEKME 4: TERMİNAL ==================== -->
   <section id="tab-term" class="tab">
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">💻 Salt Okunur ELM327 Terminali</h3>
         <button class="btn btn-secondary btn-sm" onclick="document.getElementById('termOut').textContent=''">Temizle</button>
       </div>
-      <div class="term-box" id="termOut">AutoPulse Live ELM327 Terminali hazır.\nSadece güvenli okuma komutlarına (AT, 01, 03, 09, 21, 22) izin verilir.\n</div>
+      <div class="term-box" id="termOut">AutoPulse Live v2 Terminali (Yalnızca güvenli okuma komutları).\n</div>
       <div class="term-row">
-        <input type="text" id="termIn" class="input-txt" placeholder="Komut yaz (örn: ATZ, ATRV, 0105, 03, 22F18C)" onkeydown="if(event.key==='Enter') sendManualCmd()" />
+        <input type="text" id="termIn" class="input-txt" placeholder="Komut (ATZ, ATRV, 0105, 03, 22F18C)" onkeydown="if(event.key==='Enter') sendManualCmd()" />
         <button class="btn btn-primary btn-sm" onclick="sendManualCmd()">Gönder</button>
       </div>
       <div class="chip-row">
-        <button class="chip" onclick="quickCmd('ATI')">ATI (Adaptör)</button>
-        <button class="chip" onclick="quickCmd('ATRV')">ATRV (Voltaj)</button>
-        <button class="chip" onclick="quickCmd('ATDP')">ATDP (Protokol)</button>
-        <button class="chip" onclick="quickCmd('03')">03 (Arıza Kodu)</button>
-        <button class="chip" onclick="quickCmd('0902')">0902 (Şasi/VIN)</button>
-        <button class="chip" onclick="quickCmd('22F18C')">22F18C (ECU Seri)</button>
+        <button class="chip" onclick="quickCmd('ATI')">ATI</button>
+        <button class="chip" onclick="quickCmd('ATRV')">ATRV</button>
+        <button class="chip" onclick="quickCmd('ATDP')">ATDP</button>
+        <button class="chip" onclick="quickCmd('03')">03 (DTC)</button>
+        <button class="chip" onclick="quickCmd('0902')">0902 (VIN)</button>
+        <button class="chip" onclick="quickCmd('22F18C')">22F18C</button>
       </div>
     </div>
   </section>
 
-  <!-- SEKME 4: AYARLAR & UYARILAR -->
+  <!-- ==================== SEKME 5: AYARLAR ==================== -->
   <section id="tab-settings" class="tab">
     <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">⚙️ Sürüş Güvenliği &amp; Uyarı Ayarları</h3>
+      <div class="card-header"><h3 class="card-title">⚙️ Araç &amp; Güvenlik Ayarları</h3></div>
+
+      <div class="set-row">
+        <div><strong>⚙️ Motor Hacmi (<span id="lblEng">1.2</span> L)</strong><small>Canlı yakıt tüketimi hesabı için.</small></div>
+        <input type="range" id="rngEng" min="0.9" max="3.0" step="0.1" value="1.2" style="width:115px;" oninput="engineL=Number(this.value); document.getElementById('lblEng').textContent=engineL.toFixed(1)" />
       </div>
 
       <div class="set-row">
-        <div>
-          <strong>🔊 Sesli Hararet Uyarısı</strong>
-          <small>Soğutma suyu eşiği geçince ekrana bakmadan sesli uyarır.</small>
-        </div>
+        <div><strong>🌡️ Hararet Uyarı Eşiği (<span id="lblTempWarn">108</span> °C)</strong><small>Eşik aşılınca sesli ve görsel uyarır.</small></div>
+        <input type="range" id="rngTempWarn" min="98" max="115" value="108" style="width:115px;" oninput="document.getElementById('lblTempWarn').textContent=this.value" />
+      </div>
+
+      <div class="set-row">
+        <div><strong>🔊 Sesli Uyarılar</strong><small>Ekrana bakmadan Türkçe sesli bildirim.</small></div>
         <input type="checkbox" id="chkVoice" checked style="width:20px; height:20px; accent-color:var(--accent);" />
       </div>
 
       <div class="set-row">
-        <div>
-          <strong>🌡️ Hararet Uyarı Eşiği (<span id="lblTempWarn">108</span> °C)</strong>
-          <small>1.2 PureTech için 108°C önerilir.</small>
-        </div>
-        <input type="range" id="rngTempWarn" min="98" max="115" value="108" style="width:120px;" oninput="document.getElementById('lblTempWarn').textContent=this.value" />
-      </div>
-
-      <div class="set-row">
-        <div>
-          <strong>📱 Ekranı Açık Tut (Wake Lock)</strong>
-          <small>Sürüş sırasında Bluetooth'un kopmaması için ekranın kapanmasını engeller.</small>
-        </div>
+        <div><strong>📱 Ekranı Açık Tut (Wake Lock)</strong><small>Sürüşte Bluetooth kopmasını önler.</small></div>
         <input type="checkbox" id="chkWakeLock" checked onchange="syncWakeLock()" style="width:20px; height:20px; accent-color:var(--accent);" />
       </div>
 
       <div class="set-row">
-        <div>
-          <strong>📍 GPS Konum &amp; Rakım Kaydı</strong>
-          <small>İndirilen CSV dosyasına harita ve rakım verisi ekler.</small>
-        </div>
+        <div><strong>📍 GPS Konum &amp; Rakım</strong><small>CSV kaydına harita verisi ekler.</small></div>
         <input type="checkbox" id="chkGps" checked onchange="syncGps()" style="width:20px; height:20px; accent-color:var(--accent);" />
       </div>
 
       <div class="set-row">
-        <div>
-          <strong>🧪 Sesli Uyarıyı Test Et</strong>
-          <small>Telefon hoparlöründen Türkçe uyarı sesini dener.</small>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="speakAlert('AutoPulse sesli uyarı sistemi aktif. Motor sıcaklığı takip ediliyor.')">🔊 Test Et</button>
+        <div><strong>🔋 CAN Bus / Pil Koruma Modu</strong><small>Yavaş değişen sensörleri (su, LTFT, voltaj) 8 döngüde 1 okur.</small></div>
+        <span style="font-size:11.5px; color:var(--ok); font-weight:700;">Her Zaman Aktif</span>
       </div>
     </div>
   </section>
@@ -348,15 +389,17 @@
 
 <!-- ALT MENÜ -->
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('tab-live', this)"><span class="ico">🏎️</span><span>Canlı</span></button>
-  <button class="nav-btn" onclick="switchTab('tab-scanner', this)"><span class="ico">🔍</span><span>VD56 Tara</span></button>
+  <button class="nav-btn active" onclick="switchTab('tab-live', this)"><span class="ico">🏎️</span><span>Kokpit</span></button>
+  <button class="nav-btn" onclick="switchTab('tab-report', this)"><span class="ico">📊</span><span>Karne</span></button>
+  <button class="nav-btn" onclick="switchTab('tab-scanner', this)"><span class="ico">🔍</span><span>VD56</span></button>
   <button class="nav-btn" onclick="switchTab('tab-term', this)"><span class="ico">💻</span><span>Terminal</span></button>
   <button class="nav-btn" onclick="switchTab('tab-settings', this)"><span class="ico">⚙️</span><span>Ayarlar</span></button>
 </nav>
 
 <script>
 // ============================================================
-// 1. VGATE iCAR PRO BLE 4.0 BİLİNEN GATT UUID LİSTESİ
+// 1. VGATE BLE SERVİSLERİ & 3-KATMANLI ÖNCELİKLİ PID LİSTESİ
+// tier 1 = her döngü, tier 2 = 3 döngüde 1, tier 3 = 8 döngüde 1
 // ============================================================
 const KNOWN_OBD_SERVICES = [
   '0000fff0-0000-1000-8000-00805f9b34fb',
@@ -365,48 +408,61 @@ const KNOWN_OBD_SERVICES = [
   '000018f0-0000-1000-8000-00805f9b34fb'
 ];
 
-// ============================================================
-// 2. CANLI GÖSTERGE & OBD-II MODE 01 PID TANIMLARI
-// ============================================================
 const LIVE_PIDS = [
-  { id: 'rpm', cmd: '010C', csvPid: 'Devir', label: 'Motor Devri', unit: 'rpm', min: 0, max: 6000, parse: b => ((b[0]*256)+b[1])/4, fmt: v => v.toFixed(0) },
-  { id: 'speed', cmd: '010D', csvPid: 'Araç Hızı', label: 'Araç Hızı', unit: 'km/h', min: 0, max: 180, parse: b => b[0], fmt: v => v.toFixed(0) },
-  { id: 'coolant', cmd: '0105', csvPid: 'Motor soğutma sıvısı sıcaklığı', label: 'Soğutma Suyu', unit: '℃', min: 20, max: 115, parse: b => b[0] - 40, fmt: v => v.toFixed(0) },
-  { id: 'boost', cmd: '010B', csvPid: 'Emme manifoldu mutlak basıncı', label: 'Turbo Boost', unit: 'bar', min: -0.8, max: 1.3, parse: b => (b[0] - 101) / 100, rawCsv: b => b[0], csvUnit: 'kPa', fmt: v => (v >= 0 ? '+' : '') + v.toFixed(2) },
-  { id: 'load', cmd: '0104', csvPid: 'Hesaplanan motor yükü değeri', label: 'Motor Yükü', unit: '%', min: 0, max: 100, parse: b => (b[0]*100)/255, fmt: v => v.toFixed(0) },
-  { id: 'iat', cmd: '010F', csvPid: 'Emme man. hava sıcaklığı', label: 'Emme Havası', unit: '℃', min: 0, max: 60, parse: b => b[0] - 40, fmt: v => v.toFixed(0) },
-  { id: 'stft', cmd: '0106', csvPid: 'Kısa dönem yakıt düzeltmesi (%) — Sıra 1', label: 'STFT (Anlık)', unit: '%', min: -20, max: 20, parse: b => (b[0]-128)*100/128, fmt: v => (v>=0?'+':'')+v.toFixed(1) },
-  { id: 'ltft', cmd: '0107', csvPid: 'Uzun dönem yakıt düzeltmesi (%) — Sıra 1', label: 'LTFT (Kalıcı)', unit: '%', min: -15, max: 15, parse: b => (b[0]-128)*100/128, fmt: v => (v>=0?'+':'')+v.toFixed(1) },
-  { id: 'evap', cmd: '012E', csvPid: 'Komuta edilen buharlaşma tahliyesi', label: 'EVAP Tahliye', unit: '%', min: 0, max: 100, parse: b => (b[0]*100)/255, fmt: v => v.toFixed(0) },
-  { id: 'timing', cmd: '010E', csvPid: 'Avans zamanlaması', label: 'Ateşleme Avansı', unit: '°', min: -25, max: 35, parse: b => (b[0]/2) - 64, fmt: v => v.toFixed(1) },
-  { id: 'fuel_p', cmd: '0123', csvPid: 'Yakıt Basıncı', label: 'Yakıt Ray Basıncı', unit: 'bar', min: 0, max: 260, parse: b => ((b[0]*256)+b[1])*0.1, rawCsv: b => ((b[0]*256)+b[1])*10, csvUnit: 'kPa', fmt: v => v.toFixed(0) },
-  { id: 'volt', cmd: '0142', csvPid: 'Kontrol modülü voltajı', label: 'ECU Voltajı', unit: 'V', min: 11.5, max: 15.2, parse: b => ((b[0]*256)+b[1])/1000, fmt: v => v.toFixed(2) },
-  { id: 'afr', cmd: '0134', csvPid: 'Oksijen sensörü 1 Geniş Aralık Yakıt-hava karışımı oranı düzenlemesi', label: 'Hava/Yakıt (AFR)', unit: '', min: 12, max: 20, parse: b => (((b[0]*256)+b[1])/32768)*14.63, fmt: v => v.toFixed(2) },
-  { id: 'throttle', cmd: '0111', csvPid: 'Gaz Kelebeği konumu', label: 'Gaz Kelebeği', unit: '%', min: 0, max: 100, parse: b => (b[0]*100)/255, fmt: v => v.toFixed(0) }
+  { id: 'rpm', tier: 1, focus: true, cmd: '010C', csvPid: 'Devir', label: 'Motor Devri', unit: 'rpm', min: 0, max: 6000, parse: b => ((b[0]*256)+b[1])/4, fmt: v => v.toFixed(0) },
+  { id: 'speed', tier: 1, focus: true, cmd: '010D', csvPid: 'Araç Hızı', label: 'Araç Hızı', unit: 'km/h', min: 0, max: 180, parse: b => b[0], fmt: v => v.toFixed(0) },
+  { id: 'coolant', tier: 3, focus: true, cmd: '0105', csvPid: 'Motor soğutma sıvısı sıcaklığı', label: 'Soğutma Suyu', unit: '℃', min: 20, max: 115, parse: b => b[0] - 40, fmt: v => v.toFixed(0) },
+  { id: 'boost', tier: 1, focus: true, cmd: '010B', csvPid: 'Emme manifoldu mutlak basıncı', label: 'Turbo Boost', unit: 'bar', min: -0.8, max: 1.3, parse: b => (b[0] - 101) / 100, rawCsv: b => b[0], csvUnit: 'kPa', fmt: v => (v >= 0 ? '+' : '') + v.toFixed(2) },
+  { id: 'load', tier: 1, focus: false, cmd: '0104', csvPid: 'Hesaplanan motor yükü değeri', label: 'Motor Yükü', unit: '%', min: 0, max: 100, parse: b => (b[0]*100)/255, fmt: v => v.toFixed(0) },
+  { id: 'stft', tier: 2, focus: false, cmd: '0106', csvPid: 'Kısa dönem yakıt düzeltmesi (%) — Sıra 1', label: 'STFT (Anlık)', unit: '%', min: -20, max: 20, parse: b => (b[0]-128)*100/128, fmt: v => (v>=0?'+':'')+v.toFixed(1) },
+  { id: 'ltft', tier: 3, focus: false, cmd: '0107', csvPid: 'Uzun dönem yakıt düzeltmesi (%) — Sıra 1', label: 'LTFT (Kalıcı)', unit: '%', min: -15, max: 15, parse: b => (b[0]-128)*100/128, fmt: v => (v>=0?'+':'')+v.toFixed(1) },
+  { id: 'evap', tier: 2, focus: false, cmd: '012E', csvPid: 'Komuta edilen buharlaşma tahliyesi', label: 'EVAP Tahliye', unit: '%', min: 0, max: 100, parse: b => (b[0]*100)/255, fmt: v => v.toFixed(0) },
+  { id: 'iat', tier: 3, focus: false, cmd: '010F', csvPid: 'Emme man. hava sıcaklığı', label: 'Emme Havası', unit: '℃', min: 0, max: 60, parse: b => b[0] - 40, fmt: v => v.toFixed(0) },
+  { id: 'timing', tier: 2, focus: false, cmd: '010E', csvPid: 'Avans zamanlaması', label: 'Ateşleme Avansı', unit: '°', min: -25, max: 35, parse: b => (b[0]/2) - 64, fmt: v => v.toFixed(1) },
+  { id: 'fuel_p', tier: 2, focus: false, cmd: '0123', csvPid: 'Yakıt Basıncı', label: 'Yakıt Ray Basıncı', unit: 'bar', min: 0, max: 260, parse: b => ((b[0]*256)+b[1])*0.1, rawCsv: b => ((b[0]*256)+b[1])*10, csvUnit: 'kPa', fmt: v => v.toFixed(0) },
+  { id: 'volt', tier: 3, focus: false, cmd: '0142', csvPid: 'Kontrol modülü voltajı', label: 'ECU Voltajı', unit: 'V', min: 11.5, max: 15.2, parse: b => ((b[0]*256)+b[1])/1000, fmt: v => v.toFixed(2) },
+  { id: 'afr', tier: 2, focus: false, cmd: '0134', csvPid: 'Oksijen sensörü 1 Geniş Aralık Yakıt-hava karışımı oranı düzenlemesi', label: 'Hava/Yakıt (AFR)', unit: '', min: 12, max: 20, parse: b => (((b[0]*256)+b[1])/32768)*14.63, fmt: v => v.toFixed(2) },
+  { id: 'throttle', tier: 2, focus: false, cmd: '0111', csvPid: 'Gaz Kelebeği konumu', label: 'Gaz Kelebeği', unit: '%', min: 0, max: 100, parse: b => (b[0]*100)/255, fmt: v => v.toFixed(0) }
 ];
 
 // ============================================================
-// 3. GLOBAL DURUM
+// 2. GLOBAL DURUM & CANLI İSTATİSTİK DEPOSU
 // ============================================================
 let bleDevice = null, bleServer = null, rxChar = null, txChar = null;
 let rxBuffer = '', pendingResolve = null, pendingTimer = null;
 let isConnected = false, isPolling = false, isSimulating = false, isScanning = false;
-let simTimer = null, pollIdx = 0, pollCount = 0, lastHzTs = performance.now();
+let simTimer = null, pollCount = 0, lastHzTs = performance.now();
 let isRecording = false, recStartTime = 0, csvRows = [];
-let lastLat = '', lastLon = '', lastAlt = null, lastGpsSpd = null, gpsWatchId = null;
+let lastLat = '', lastLon = '', lastAlt = null, gpsWatchId = null;
 let wakeLockObj = null, lastAlertTs = 0;
+let engineL = 1.2;
+
+const liveVal = {};
+const sparkBuf = {};
+const sessionStats = {}; // id -> { min, max, sum, count }
+let tripLiters = 0, tripKm = 0, tripLastTs = 0, tripMoveTicks = 0, tripDfcoTicks = 0;
+
+function resetSessionStats() {
+  LIVE_PIDS.forEach(p => {
+    sparkBuf[p.id] = [];
+    sessionStats[p.id] = { min: Infinity, max: -Infinity, sum: 0, count: 0 };
+  });
+  tripLiters = 0; tripKm = 0; tripLastTs = performance.now(); tripMoveTicks = 0; tripDfcoTicks = 0;
+}
 
 // ============================================================
-// 4. BAŞLANGIÇ & ARAYÜZ KURULUMU
+// 3. ARAYÜZ KURULUMU
 // ============================================================
 function initUI() {
   if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
     document.getElementById('httpsWarn').classList.remove('hidden');
   }
+  resetSessionStats();
   document.getElementById('gaugeGrid').innerHTML = LIVE_PIDS.map(p => `
-    <div class="gauge" id="g_${p.id}">
+    <div class="gauge ${p.focus ? 'focus-keep' : ''}" id="g_${p.id}">
       <div class="g-lbl"><span>${p.label}</span><span>${p.unit}</span></div>
       <div class="g-val" id="gv_${p.id}">—</div>
+      <canvas class="g-spark" id="gs_${p.id}" width="160" height="44"></canvas>
       <div class="g-bar-bg"><div class="g-bar" id="gb_${p.id}"></div></div>
     </div>
   `).join('');
@@ -417,7 +473,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  el._t = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
 function switchTab(id, btn) {
@@ -425,6 +481,13 @@ function switchTab(id, btn) {
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  if (id === 'tab-report') renderLiveReport();
+}
+
+function toggleFocusMode() {
+  const on = document.body.classList.toggle('focus-mode');
+  document.getElementById('btnFocus').textContent = on ? '☀️ Normal' : '🌙 Odak';
+  showToast(on ? 'Odak modu: Sadece 4 ana gösterge' : 'Normal kokpit görünümü');
 }
 
 function termAppend(txt) {
@@ -438,8 +501,7 @@ function speakAlert(text) {
   if ('speechSynthesis' in window) {
     try {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'tr-TR';
-      u.rate = 1.05;
+      u.lang = 'tr-TR'; u.rate = 1.05;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -461,7 +523,6 @@ function syncGps() {
       lastLat = pos.coords.latitude.toFixed(7);
       lastLon = pos.coords.longitude.toFixed(7);
       lastAlt = pos.coords.altitude;
-      lastGpsSpd = pos.coords.speed !== null ? pos.coords.speed * 3.6 : null;
     }, () => {}, { enableHighAccuracy: true, maximumAge: 1000 });
   } else if (!want && gpsWatchId !== null) {
     navigator.geolocation.clearWatch(gpsWatchId);
@@ -470,27 +531,26 @@ function syncGps() {
 }
 
 // ============================================================
-// 5. WEB BLUETOOTH + ELM327 HABERLEŞME MOTORU
+// 4. GELİŞTİRİLMİŞ WEB BLUETOOTH MOTORU (v1 Hata Düzeltmeli)
 // ============================================================
 async function connectBLE() {
   if (!navigator.bluetooth) {
-    showToast('Bu tarayıcı Web Bluetooth desteklemiyor. Android Chrome (HTTPS) kullanın.');
+    showToast('Web Bluetooth desteklenmiyor. Android Chrome (HTTPS) kullanın.');
     return;
   }
   if (isSimulating) toggleSimulation();
 
   try {
-    termAppend('> BLE cihazı aranıyor (Vgate / IOS-Vlink seçin)...');
+    termAppend('> BLE aranıyor (Listeden IOS-Vlink seçin)...');
     bleDevice = await navigator.bluetooth.requestDevice({
       acceptAllDevices: true,
       optionalServices: KNOWN_OBD_SERVICES
     });
     bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
 
-    termAppend(`> Bağlanılıyor: ${bleDevice.name || 'Bilinmeyen Cihaz'}...`);
+    termAppend(`> Bağlanılıyor: ${bleDevice.name || 'Cihaz'}...`);
     bleServer = await bleDevice.gatt.connect();
 
-    // Çalışan OBD GATT servisini ve RX/TX karakteristiklerini otomatik keşfet
     rxChar = null; txChar = null;
     for (const srvUuid of KNOWN_OBD_SERVICES) {
       try {
@@ -501,69 +561,81 @@ async function connectBLE() {
           if ((c.properties.write || c.properties.writeWithoutResponse) && !txChar) txChar = c;
         }
         if (rxChar && txChar) {
-          termAppend(`> Servis bulundu: ${srvUuid.slice(0, 8)}...`);
+          termAppend(`> BLE UART servisi bulundu: ${srvUuid.slice(0, 8)}`);
           break;
         }
       } catch (e) {}
     }
 
     if (!rxChar || !txChar) {
-      throw new Error('Uyumlu BLE UART servisi bulunamadı. Vgate BLE 4.0 seçtiğinizden emin olun.');
+      throw new Error('BLE UART servisi bulunamadı. Car Scanner kapalı olsun ve IOS-Vlink seçin.');
     }
 
     await rxChar.startNotifications();
     rxChar.addEventListener('characteristicvaluechanged', onBleData);
 
     isConnected = true;
+    resetSessionStats();
     updateConnUI(true, bleDevice.name || 'Vgate BLE');
     syncWakeLock();
     syncGps();
 
-    // ELM327 Başlatma Dizisi
-    const initCmds = ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATSP6'];
-    for (const cmd of initCmds) {
+    // ELM327 güvenli başlatma
+    for (const cmd of ['ATZ', 'ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATSP6']) {
       const resp = await sendElmCommand(cmd, cmd === 'ATZ' ? 2500 : 1200);
       termAppend(`TX: ${cmd} | RX: ${resp}`);
     }
 
-    showToast('Vgate ELM327 bağlantısı hazır!');
-    startPollingLoop();
+    showToast('Vgate BLE bağlantısı kuruldu!');
+    startSmartPollingLoop();
   } catch (err) {
     termAppend('HATA: ' + err.message);
-    showToast('Bağlantı hatası: ' + err.message);
-    disconnectBLE();
+    if (err.name === 'NotFoundError') {
+      showToast('Cihaz seçimi iptal edildi.');
+    } else {
+      showToast('Hata: ' + err.message);
+    }
+    cleanupConnection(false); // Gerçek hatayı gizleme!
   }
 }
 
 function disconnectBLE() {
+  cleanupConnection(true);
+}
+
+function cleanupConnection(notifyUser) {
   isPolling = false;
   isScanning = false;
-  if (bleDevice && bleDevice.gatt.connected) {
-    bleDevice.gatt.disconnect();
+  const wasConn = isConnected;
+  isConnected = false;
+  if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+    try { bleDevice.gatt.disconnect(); } catch (e) {}
   }
-  onDisconnected();
+  updateConnUI(false);
+  syncWakeLock();
+  if (notifyUser && wasConn) showToast('Bluetooth bağlantısı kapatıldı.');
 }
 
 function onDisconnected() {
+  if (!isConnected) return;
   isConnected = false;
   isPolling = false;
   updateConnUI(false);
   syncWakeLock();
-  showToast('Bluetooth bağlantısı kesildi.');
+  showToast('Bluetooth bağlantısı koptu.');
 }
 
-function updateConnUI(connected, label = 'Bağlı Değil') {
+function updateConnUI(connected, label = 'Hazır') {
   const pill = document.getElementById('connPill');
   const txt = document.getElementById('connText');
   pill.className = 'status-pill' + (connected ? ' connected' : (isSimulating ? ' sim' : ''));
-  txt.textContent = connected ? label : (isSimulating ? 'Simülasyon' : 'Bağlı Değil');
+  txt.textContent = connected ? label : (isSimulating ? 'Simülasyon' : 'Hazır');
   document.getElementById('btnConnect').classList.toggle('hidden', connected);
   document.getElementById('btnDisconnect').classList.toggle('hidden', !connected);
 }
 
 function onBleData(event) {
-  const chunk = new TextDecoder().decode(event.target.value);
-  rxBuffer += chunk;
+  rxBuffer += new TextDecoder().decode(event.target.value);
   if (rxBuffer.includes('>')) {
     const full = rxBuffer.split('>')[0].replace(/[\r\n]/g, ' ').trim();
     rxBuffer = '';
@@ -582,29 +654,20 @@ function sendElmCommand(cmd, timeoutMs = 1500) {
     rxBuffer = '';
     pendingResolve = resolve;
     pendingTimer = setTimeout(() => {
-      if (pendingResolve) {
-        pendingResolve = null;
-        resolve('TIMEOUT');
-      }
+      if (pendingResolve) { pendingResolve = null; resolve('TIMEOUT'); }
     }, timeoutMs);
-
     try {
       const data = new TextEncoder().encode(cmd + '\r');
-      if (txChar.properties.writeWithoutResponse) {
-        await txChar.writeValueWithoutResponse(data);
-      } else {
-        await txChar.writeValue(data);
-      }
+      if (txChar.properties.writeWithoutResponse) await txChar.writeValueWithoutResponse(data);
+      else await txChar.writeValue(data);
     } catch (e) {
-      clearTimeout(pendingTimer);
-      pendingResolve = null;
-      resolve('WRITE_ERR');
+      clearTimeout(pendingTimer); pendingResolve = null; resolve('WRITE_ERR');
     }
   });
 }
 
 // ============================================================
-// 6. CANLI VERİ DÖNGÜSÜ & HEX ÇÖZÜCÜ
+// 5. 3-KATMANLI AKILLI OKUMA DÖNGÜSÜ (CAN BUS & PİL DOSTU)
 // ============================================================
 function parseMode01Bytes(resp, expectedPidHex) {
   const clean = resp.replace(/\s+/g, '').toUpperCase();
@@ -620,36 +683,37 @@ function parseMode01Bytes(resp, expectedPidHex) {
   return bytes.length ? bytes : null;
 }
 
-async function startPollingLoop() {
+async function startSmartPollingLoop() {
   if (isPolling) return;
   isPolling = true;
   pollCount = 0;
   lastHzTs = performance.now();
+  let cycle = 0;
 
   while (isConnected && isPolling) {
-    if (isScanning) {
-      await new Promise(r => setTimeout(r, 200));
-      continue;
-    }
-    const p = LIVE_PIDS[pollIdx % LIVE_PIDS.length];
-    pollIdx++;
+    if (isScanning) { await new Promise(r => setTimeout(r, 200)); continue; }
 
-    const resp = await sendElmCommand(p.cmd, 1100);
-    const bytes = parseMode01Bytes(resp, p.cmd);
-    if (bytes) {
-      const val = p.parse(bytes);
-      if (Number.isFinite(val)) {
-        updateGauge(p, val);
-        const csvVal = p.rawCsv ? p.rawCsv(bytes) : val;
-        const csvUnit = p.csvUnit || p.unit;
-        recordCsvPoint(p.csvPid, csvVal, csvUnit);
-        if (p.id === 'boost') {
-          recordCsvPoint('Hesaplanan boost', val, 'bar');
+    // Her döngüde Tier 1'lerin tamamı + 3 döngüde bir Tier 2 + 8 döngüde bir Tier 3
+    const queue = LIVE_PIDS.filter(p =>
+      p.tier === 1 || (p.tier === 2 && cycle % 3 === 0) || (p.tier === 3 && cycle % 8 === 0)
+    );
+    cycle++;
+
+    for (const p of queue) {
+      if (!isConnected || !isPolling || isScanning) break;
+      const resp = await sendElmCommand(p.cmd, 1000);
+      const bytes = parseMode01Bytes(resp, p.cmd);
+      if (bytes) {
+        const val = p.parse(bytes);
+        if (Number.isFinite(val)) {
+          processSensorValue(p, val, p.rawCsv ? p.rawCsv(bytes) : val);
         }
       }
+      pollCount++;
     }
 
-    pollCount++;
+    updateTripAndCopilot();
+
     const now = performance.now();
     if (now - lastHzTs >= 1500) {
       const hz = (pollCount / ((now - lastHzTs) / 1000)).toFixed(1);
@@ -660,32 +724,60 @@ async function startPollingLoop() {
   }
 }
 
-function updateGauge(p, val) {
+function processSensorValue(p, val, csvVal) {
+  liveVal[p.id] = val;
+  const st = sessionStats[p.id];
+  if (val < st.min) st.min = val;
+  if (val > st.max) st.max = val;
+  st.sum += val; st.count++;
+
+  // Mini sparkline tamponu (son 24 nokta — çok hafif)
+  const buf = sparkBuf[p.id];
+  buf.push(val);
+  if (buf.length > 24) buf.shift();
+
+  // DOM güncelle
   const vEl = document.getElementById('gv_' + p.id);
   const bEl = document.getElementById('gb_' + p.id);
   const card = document.getElementById('g_' + p.id);
-  if (!vEl) return;
+  if (vEl) {
+    vEl.textContent = p.fmt(val);
+    const pct = Math.max(0, Math.min(100, ((val - p.min) / (p.max - p.min)) * 100));
+    bEl.style.width = pct + '%';
 
-  vEl.textContent = p.fmt(val);
-  const pct = Math.max(0, Math.min(100, ((val - p.min) / (p.max - p.min)) * 100));
-  bEl.style.width = pct + '%';
+    // Mini sparkline çiz
+    const cv = document.getElementById('gs_' + p.id);
+    if (cv && buf.length > 1) {
+      const ctx = cv.getContext('2d');
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      const mn = Math.min(...buf), mx = Math.max(...buf), rng = mx - mn || 1;
+      ctx.beginPath();
+      for (let i = 0; i < buf.length; i++) {
+        const x = (i / (buf.length - 1)) * w;
+        const y = h - 4 - ((buf[i] - mn) / rng) * (h - 8);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
 
-  // Hararet & Voltaj görsel + sesli uyarı
-  card.classList.remove('alert-warn', 'alert-bad');
-  if (p.id === 'coolant') {
-    const warnLimit = Number(document.getElementById('rngTempWarn').value);
-    if (val >= warnLimit + 3) {
-      card.classList.add('alert-bad');
-      bEl.style.background = 'var(--bad)';
-      triggerCoolantVoice(val);
-    } else if (val >= warnLimit) {
-      card.classList.add('alert-warn');
-      bEl.style.background = 'var(--warn)';
-      triggerCoolantVoice(val);
-    } else {
-      bEl.style.background = 'var(--accent)';
+    card.classList.remove('alert-warn', 'alert-bad');
+    if (p.id === 'coolant') {
+      const warnLimit = Number(document.getElementById('rngTempWarn').value);
+      if (val >= warnLimit + 3) {
+        card.classList.add('alert-bad'); bEl.style.background = 'var(--bad)'; triggerCoolantVoice(val);
+      } else if (val >= warnLimit) {
+        card.classList.add('alert-warn'); bEl.style.background = 'var(--warn)'; triggerCoolantVoice(val);
+      } else {
+        bEl.style.background = 'var(--accent)';
+      }
     }
   }
+
+  recordCsvPoint(p.csvPid, csvVal, p.csvUnit || p.unit);
+  if (p.id === 'boost') recordCsvPoint('Hesaplanan boost', val, 'bar');
 }
 
 function triggerCoolantVoice(val) {
@@ -697,13 +789,125 @@ function triggerCoolantVoice(val) {
 }
 
 // ============================================================
-// 7. AUTOPULSE v3 UYUMLU CSV KAYIT & DIŞA AKTARIM
+// 6. CANLI YOL BİLGİSAYARI & AKILLI ASİSTAN ŞERİDİ
+// ============================================================
+function updateTripAndCopilot() {
+  const now = performance.now();
+  const dt = Math.min(3, Math.max(0.1, (now - tripLastTs) / 1000));
+  tripLastTs = now;
+
+  const spd = liveVal.speed ?? 0;
+  const rpm = liveVal.rpm ?? 0;
+  const mapKpa = (liveVal.boost !== undefined) ? (liveVal.boost * 100 + 101) : 35;
+  const iat = liveVal.iat ?? 20;
+  const load = liveVal.load ?? 20;
+  const afr = liveVal.afr ?? 14.63;
+  const cool = liveVal.coolant;
+  const volt = liveVal.volt;
+
+  const isDfco = (load === 0 && rpm > 1050 && spd > 5);
+  if (spd > 5) { tripMoveTicks++; if (isDfco) tripDfcoTicks++; }
+
+  let lPerHour = 0;
+  if (!isDfco && rpm > 200) {
+    const mafGs = (mapKpa * engineL * rpm / (120.0 * 0.287 * (iat + 273.15))) * 0.85;
+    const effAfr = (afr >= 11 && afr <= 16.5) ? afr : 14.63;
+    const lPerSec = (mafGs / effAfr) / 745.0;
+    lPerHour = lPerSec * 3600;
+    tripLiters += lPerSec * dt;
+  }
+  tripKm += (spd / 3600) * dt;
+
+  const instTxt = spd >= 5 ? (isDfco ? '0.0 L' : Math.min(30, (lPerHour / spd) * 100).toFixed(1) + ' L') : lPerHour.toFixed(2) + ' L/s';
+  const avgTxt = tripKm > 0.15 ? ((tripLiters / tripKm) * 100).toFixed(1) + ' L' : '—';
+  const dfcoPct = tripMoveTicks > 0 ? Math.round((tripDfcoTicks / tripMoveTicks) * 100) : 0;
+
+  document.getElementById('tripInst').textContent = instTxt;
+  document.getElementById('tripAvg').textContent = avgTxt;
+  document.getElementById('tripLiters').textContent = tripLiters.toFixed(2) + ' L';
+  document.getElementById('tripDfco').textContent = '%' + dfcoPct;
+
+  // Canlı Akıllı Asistan Şeridi (Sakin, öğretici, öncelik sıralı)
+  const bar = document.getElementById('copilotBar');
+  const ico = document.getElementById('copilotIco');
+  const ttl = document.getElementById('copilotTitle');
+  const sub = document.getElementById('copilotSub');
+  const warnLimit = Number(document.getElementById('rngTempWarn').value);
+
+  bar.className = 'copilot-bar';
+  if (cool !== undefined && cool >= warnLimit) {
+    bar.classList.add(cool >= warnLimit + 3 ? 'bad' : 'warn');
+    ico.textContent = '🌡️';
+    ttl.textContent = `Soğutma Suyu ${Math.round(cool)}°C — Termal Takip`;
+    sub.textContent = 'Yükü hafifletip klimayı kısmak sıcaklığı hızla düşürür.';
+  } else if (cool !== undefined && cool < 75) {
+    ico.textContent = '❄️';
+    ttl.textContent = `Motor Isınma Fazında (${Math.round(cool)}°C)`;
+    sub.textContent = 'Yağ ve su tam ısınana kadar 2.500–3.000 devir altında sakin kullanın.';
+  } else if (isDfco) {
+    bar.classList.add('ok');
+    ico.textContent = '⛽';
+    ttl.textContent = 'Yakıt Kesme (DFCO) Aktif — 0.0 L Tüketim';
+    sub.textContent = 'Viteste gazdan ayak çektiniz; motor sıfır yakıtla süzülüyor.';
+  } else if (volt !== undefined && volt >= 14.7) {
+    bar.classList.add('ok');
+    ico.textContent = '⚡';
+    ttl.textContent = `Akıllı Şarj Devrede (${volt.toFixed(2)}V)`;
+    sub.textContent = 'Euro 6 alternatör frenleme/süzülme enerjisiyle aküyü besliyor.';
+  } else {
+    bar.classList.add('ok');
+    ico.textContent = '🟢';
+    ttl.textContent = 'Tüm Sistemler Dengeli';
+    sub.textContent = `Su ${cool !== undefined ? Math.round(cool) + '°C' : '—'} • LTFT ${liveVal.ltft !== undefined ? (liveVal.ltft>=0?'+':'')+liveVal.ltft.toFixed(1)+'%' : '—'} • Voltaj ${volt !== undefined ? volt.toFixed(2)+'V' : '—'}`;
+  }
+}
+
+// ============================================================
+// 7. ANLIK SÜRÜŞ KARNESİ (UYGULAMA İÇİ ÖZET)
+// ============================================================
+function renderLiveReport() {
+  const el = document.getElementById('liveReportBody');
+  if (sessionStats.rpm.count < 3) {
+    el.innerHTML = '<p style="font-size:12.5px; color:var(--muted);">Henüz yeterli sürüş verisi toplanmadı. Araca bağlanın veya Simülasyon başlatın.</p>';
+    return;
+  }
+  const c = sessionStats.coolant, b = sessionStats.boost, f = sessionStats.fuel_p, v = sessionStats.volt, l = sessionStats.ltft;
+  const avgL100 = tripKm > 0.15 ? ((tripLiters / tripKm) * 100).toFixed(1) + ' L/100km' : 'Hesaplanıyor';
+  const dfcoPct = tripMoveTicks > 0 ? Math.round((tripDfcoTicks / tripMoveTicks) * 100) : 0;
+
+  const cards = [
+    {
+      cls: c.max >= 108 ? 'warn' : 'ok',
+      t: '🌡️ Termal Durum',
+      p: c.count ? `Soğutma suyu ${c.min.toFixed(0)}°C – ${c.max.toFixed(0)}°C (ort. ${(c.sum/c.count).toFixed(0)}°C) aralığında çalıştı.` : 'Veri bekleniyor.'
+    },
+    {
+      cls: 'info',
+      t: '⛽ Yakıt & Ekonomi',
+      p: `Mesafe: ${tripKm.toFixed(2)} km • Harcanan: ${tripLiters.toFixed(2)} L • Ortalama: ${avgL100} • Sıfır yakıt (DFCO): %${dfcoPct}.`
+    },
+    {
+      cls: 'ok',
+      t: '🚀 Turbo, Yakıt Pompası & Karışım',
+      p: `Maks. Boost: ${b.count ? (b.max>=0?'+':'')+b.max.toFixed(2)+' bar' : '—'} • Yakıt Basıncı Maks: ${f.count ? f.max.toFixed(0)+' bar' : '—'} • LTFT Ort: ${l.count ? ((l.sum/l.count)>=0?'+':'')+(l.sum/l.count).toFixed(1)+'%' : '—'}.`
+    },
+    {
+      cls: 'ok',
+      t: '⚡ Akü & Şarj Sistemi',
+      p: v.count ? `Voltaj ${v.min.toFixed(2)}V – ${v.max.toFixed(2)}V aralığında (ort. ${(v.sum/v.count).toFixed(2)}V).` : 'Veri bekleniyor.'
+    }
+  ];
+
+  el.innerHTML = cards.map(x => `<div class="rep-item ${x.cls}"><h4>${x.t}</h4><p>${x.p}</p></div>`).join('');
+}
+
+// ============================================================
+// 8. CSV KAYIT & DIŞA AKTARIM (AutoPulse v3 Uyumlu)
 // ============================================================
 function getSecOfDay() {
   const d = new Date();
   return (d.getHours()*3600 + d.getMinutes()*60 + d.getSeconds() + d.getMilliseconds()/1000).toFixed(4);
 }
-
 function recordCsvPoint(pidName, val, unit) {
   if (!isRecording) return;
   const sec = getSecOfDay();
@@ -711,198 +915,132 @@ function recordCsvPoint(pidName, val, unit) {
   if (lastAlt !== null && csvRows.length % 15 === 0) {
     csvRows.push(`"${sec}";"Rakım (GPS)";"${lastAlt.toFixed(1)}";"m";"${lastLat}";"${lastLon}";`);
   }
-  const elapsed = Math.floor((Date.now() - recStartTime) / 1000);
-  const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
-  const ss = String(elapsed % 60).padStart(2, '0');
-  document.getElementById('recStats').textContent = `${csvRows.length} satır • ${mm}:${ss}`;
+  const el = Math.floor((Date.now() - recStartTime) / 1000);
+  document.getElementById('recStats').textContent = `${csvRows.length} satır • ${String(Math.floor(el/60)).padStart(2,'0')}:${String(el%60).padStart(2,'0')}`;
 }
-
 function toggleRecording() {
-  const dot = document.getElementById('recDot');
-  const st = document.getElementById('recStatus');
-  const btn = document.getElementById('btnRecToggle');
-  const exp = document.getElementById('btnExportCsv');
-
+  const dot = document.getElementById('recDot'), st = document.getElementById('recStatus');
+  const btn = document.getElementById('btnRecToggle'), exp = document.getElementById('btnExportCsv');
   if (!isRecording) {
-    csvRows = [];
-    recStartTime = Date.now();
-    isRecording = true;
-    syncGps();
-    dot.classList.add('live');
-    st.textContent = 'Kayıt Alınıyor...';
-    btn.textContent = '⏹ Durdur';
-    btn.className = 'btn btn-danger btn-sm';
-    exp.disabled = true;
+    csvRows = []; recStartTime = Date.now(); isRecording = true; syncGps();
+    dot.classList.add('live'); st.textContent = 'Kaydediliyor...';
+    btn.textContent = '⏹ Durdur'; btn.className = 'btn btn-danger btn-sm'; exp.disabled = true;
     showToast('Sürüş kaydı başladı.');
   } else {
-    isRecording = false;
-    dot.classList.remove('live');
-    st.textContent = 'Kayıt Tamamlandı';
-    btn.textContent = '● Yeni Kayıt';
-    btn.className = 'btn btn-ok btn-sm';
-    exp.disabled = csvRows.length === 0;
-    showToast(`${csvRows.length} satır kaydedildi. CSV İndir ile AutoPulse v3'te açabilirsiniz.`);
+    isRecording = false; dot.classList.remove('live'); st.textContent = 'Kayıt Tamamlandı';
+    btn.textContent = '● Kaydet'; btn.className = 'btn btn-ok btn-sm'; exp.disabled = csvRows.length === 0;
+    showToast(`${csvRows.length} satır kaydedildi.`);
   }
 }
-
 function exportCSV() {
   if (!csvRows.length) return;
-  const header = '"SECONDS";"PID";"VALUE";"UNITS";"LATITUDE";"LONGTITUDE";\n';
-  const blob = new Blob([header + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob(['"SECONDS";"PID";"VALUE";"UNITS";"LATITUDE";"LONGTITUDE";\n' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const d = new Date();
   const fname = `AutoPulse_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}.csv`;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = fname;
-  a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
   showToast('CSV indirildi: ' + fname);
 }
 
 // ============================================================
-// 8. SALT OKUNUR TERMİNAL & VALEO VD56.1 PID TARAYICI
+// 9. SALT OKUNUR TERMİNAL & VD56.1 TARAYICI
 // ============================================================
 function isSafeReadOnlyCmd(cmd) {
   const c = cmd.replace(/\s+/g, '').toUpperCase();
-  if (/^AT[A-Z0-9]{1,8}$/.test(c)) return true;
-  if (/^(01|02|03|07|09|0A|21|22)[0-9A-F]{0,6}$/.test(c)) return true;
-  return false;
+  return /^AT[A-Z0-9]{1,8}$/.test(c) || /^(01|02|03|07|09|0A|21|22)[0-9A-F]{0,6}$/.test(c);
 }
-
 async function sendManualCmd() {
-  const inp = document.getElementById('termIn');
-  const cmd = inp.value.trim().toUpperCase();
-  if (!cmd) return;
-  inp.value = '';
-  await quickCmd(cmd);
+  const inp = document.getElementById('termIn'), cmd = inp.value.trim().toUpperCase();
+  if (!cmd) return; inp.value = ''; await quickCmd(cmd);
 }
-
 async function quickCmd(cmd) {
-  if (!isSafeReadOnlyCmd(cmd)) {
-    termAppend(`⛔ ENGELLENDİ (${cmd}): Güvenlik gereği yalnızca salt okunur komutlara izin verilir.`);
-    return;
-  }
-  if (!isConnected) {
-    termAppend(`> ${cmd} -> (Bağlı değil; önce Vgate BLE'ye bağlanın)`);
-    return;
-  }
-  const prevPoll = isPolling;
-  isScanning = true;
-  await new Promise(r => setTimeout(r, 150));
+  if (!isSafeReadOnlyCmd(cmd)) { termAppend(`⛔ ENGELLENDİ (${cmd}): Yalnızca salt okunur komutlar.`); return; }
+  if (!isConnected) { termAppend(`> ${cmd} -> (Bağlı değil)`); return; }
+  isScanning = true; await new Promise(r => setTimeout(r, 150));
   const resp = await sendElmCommand(cmd, 1800);
   termAppend(`> ${cmd}\n< ${resp}`);
   isScanning = false;
-  if (prevPoll && !isPolling) startPollingLoop();
 }
-
-function scanLogAppend(txt) {
-  const el = document.getElementById('scanLog');
-  el.textContent += txt + '\n';
-  el.scrollTop = el.scrollHeight;
-}
+function scanLogAppend(txt) { const el = document.getElementById('scanLog'); el.textContent += txt + '\n'; el.scrollTop = el.scrollHeight; }
 
 async function runPidListScan(didList, title) {
-  if (!isConnected) { showToast('Önce Vgate BLE ile araca bağlanın.'); return; }
+  if (!isConnected) { showToast('Önce Vgate BLE ile bağlanın.'); return; }
   isScanning = true;
   document.getElementById('btnScanStop').classList.remove('hidden');
   scanLogAppend(`\n=== ${title} (${didList.length} DID) ===`);
-
-  await sendElmCommand('ATSH7E0', 1000);
   let found = 0;
-
-  for (let i = 0; i < didList.length && isScanning; i++) {
-    const did = didList[i];
-    document.getElementById('scanProgress').textContent = `Taranıyor: 22${did} (${i + 1}/${didList.length}) • Bulunan: ${found}`;
-    const resp = await sendElmCommand('22' + did, 900);
-    const clean = resp.replace(/\s+/g, '').toUpperCase();
-    if (clean.includes('62' + did)) {
-      found++;
-      scanLogAppend(`✅ 22${did} -> ${resp}`);
+  try {
+    await sendElmCommand('ATSH7E0', 1000);
+    for (let i = 0; i < didList.length && isScanning; i++) {
+      const did = didList[i];
+      document.getElementById('scanProgress').textContent = `Taranıyor: 22${did} (${i+1}/${didList.length}) • Bulunan: ${found}`;
+      const resp = await sendElmCommand('22' + did, 900);
+      if (resp.replace(/\s+/g, '').toUpperCase().includes('62' + did)) {
+        found++; scanLogAppend(`✅ 22${did} -> ${resp}`);
+      }
     }
+  } finally {
+    await sendElmCommand('ATSH7DF', 1000);
+    document.getElementById('scanProgress').textContent = `Tarama bitti. ${found} desteklenen PID bulundu.`;
+    document.getElementById('btnScanStop').classList.add('hidden');
+    isScanning = false;
   }
-
-  // Standart OBD başlığına geri dön
-  await sendElmCommand('ATSH7DF', 1000);
-  document.getElementById('scanProgress').textContent = `Tarama bitti. Toplam ${found} desteklenen PID bulundu.`;
-  document.getElementById('btnScanStop').classList.add('hidden');
-  isScanning = false;
 }
-
 function runQuickVD56Scan() {
-  // PSA / Valeo VD56.1 kimlik + yaygın motor/yağ DID adayları (tamamen salt okunur Mode 22)
-  const candidates = [
+  runPidListScan([
     'F187','F188','F18B','F18C','F190','F080','F0FE',
     'D403','D404','D405','D409','D40A','D40B','D40C','D40D','D40E','D40F',
     'D410','D411','D412','D415','D41A','D41B','D41C','D41D','D41E','D41F',
     'D420','D421','D422','D423','D424','D425','D430','D431','D432','D440',
     '2100','2101','2102','2103','2104','2105','2110','2111','2120','2121',
     'F405','F40C','F40D','F45C'
-  ];
-  runPidListScan(candidates, 'Hızlı PSA / VD56.1 Tarama');
+  ], 'Hızlı PSA / VD56.1 Tarama');
 }
-
 function runCustomRangeScan() {
-  const list = [];
-  for (let i = 0; i <= 0xFF; i++) {
-    list.push('D4' + i.toString(16).toUpperCase().padStart(2, '0'));
-  }
+  const list = []; for (let i = 0; i <= 0xFF; i++) list.push('D4' + i.toString(16).toUpperCase().padStart(2, '0'));
   runPidListScan(list, 'D400–D4FF Aralık Taraması');
 }
-
-function stopScan() {
-  isScanning = false;
-  showToast('Tarama durduruldu.');
-}
-
+function stopScan() { isScanning = false; showToast('Tarama durduruldu.'); }
 function copyScanResults() {
-  const txt = document.getElementById('scanLog').textContent;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(txt).then(() => showToast('Tarama sonuçları kopyalandı!'));
-  }
+  if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById('scanLog').textContent).then(() => showToast('Sonuçlar kopyalandı!'));
 }
 
 // ============================================================
-// 9. SİMÜLASYON MODU (Evde Test İçin)
+// 10. SİMÜLASYON MODU
 // ============================================================
 function toggleSimulation() {
   if (isConnected) disconnectBLE();
   isSimulating = !isSimulating;
   const btn = document.getElementById('btnSim');
   if (isSimulating) {
+    resetSessionStats();
     btn.textContent = '⏹ Sim. Durdur';
-    updateConnUI(false);
-    syncWakeLock();
+    updateConnUI(false); syncWakeLock();
     let t = 0;
     simTimer = setInterval(() => {
       t += 0.5;
-      const spd = Math.max(0, 48 + 32 * Math.sin(t / 12));
-      const rpm = spd < 2 ? 755 : 1400 + spd * 18;
-      const load = spd < 2 ? 18 : 25 + 45 * Math.max(0, Math.sin(t / 8));
-      const boost = load > 50 ? 0.65 * ((load - 50) / 50) : -0.62;
-      const cool = Math.min(109, 86 + t * 0.15);
+      const spd = Math.max(0, 48 + 34 * Math.sin(t / 12));
+      const rpm = spd < 2 ? 752 : 1400 + spd * 18;
+      const load = spd < 2 ? 18 : (Math.sin(t / 8) < -0.5 ? 0 : 25 + 48 * Math.max(0, Math.sin(t / 8)));
+      const boost = load > 50 ? 0.68 * ((load - 50) / 50) : -0.62;
+      const cool = Math.min(109, 72 + t * 0.18);
       const vals = {
         rpm, speed: spd, coolant: cool, boost, load,
-        iat: spd > 40 ? 18 : 29,
-        stft: load > 40 ? 6.2 : 0.8,
-        ltft: 3.125,
-        evap: load > 35 ? 85 : 15,
-        timing: load > 60 ? -3.5 : 14.5,
-        fuel_p: load > 50 ? 243 : 124,
-        volt: load < 20 ? 14.98 : 14.01,
-        afr: 14.62,
-        throttle: 14 + load * 0.5
+        iat: spd > 40 ? 18 : 28, stft: load > 40 ? 6.2 : 0.8, ltft: 3.125,
+        evap: load > 35 ? 85 : 15, timing: load === 0 ? -18 : (load > 60 ? -3.0 : 14.5),
+        fuel_p: load > 50 ? 243 : 124, volt: load === 0 ? 14.98 : 14.01,
+        afr: load === 0 ? 29.38 : 14.62, throttle: 14 + load * 0.5
       };
       LIVE_PIDS.forEach(p => {
-        updateGauge(p, vals[p.id]);
-        recordCsvPoint(p.csvPid, p.id === 'fuel_p' ? vals[p.id]*100 : (p.id === 'boost' ? (vals[p.id]+1.01)*100 : vals[p.id]), p.csvUnit || p.unit);
+        const csvV = p.id === 'fuel_p' ? vals[p.id]*100 : (p.id === 'boost' ? (vals[p.id]+1.01)*100 : vals[p.id]);
+        processSensorValue(p, vals[p.id], csvV);
       });
+      updateTripAndCopilot();
       document.getElementById('hzInfo').textContent = '2.0 Hz (Simülasyon)';
     }, 500);
-    showToast('Simülasyon modu başlatıldı.');
+    showToast('Simülasyon başlatıldı.');
   } else {
-    clearInterval(simTimer);
-    btn.textContent = '🎮 Simülasyon';
-    updateConnUI(false);
-    syncWakeLock();
+    clearInterval(simTimer); btn.textContent = '🎮 Simülasyon';
+    updateConnUI(false); syncWakeLock();
     document.getElementById('hzInfo').textContent = '0.0 Hz • GPS: Kapalı';
   }
 }
